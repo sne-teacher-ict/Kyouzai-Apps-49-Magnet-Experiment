@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>じしゃく実験教材メーカー</title>
+  <style>
+:root {
+  --bg:#f4f8fb; --card:#fff; --text:#243447; --sub:#607184; --line:#d8e2eb;
+  --primary:#315ea8; --primary-dark:#23467e; --accent:#f2c94c; --green:#2f855a;
+  --soft-blue:#eaf2ff; --soft-green:#e9f8ef; --soft-red:#fff0ef;
+  --shadow:0 10px 30px rgba(31,56,88,.1);
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(180deg,#eef6fb,var(--bg));color:var(--text);font-family:"BIZ UDPGothic","Yu Gothic",sans-serif}
+button,select,input{font:inherit}button{touch-action:manipulation}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px clamp(18px,5vw,60px);background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
+h1,h2,h3,p{margin-top:0}.eyebrow{margin-bottom:4px;color:var(--primary);font-weight:900;letter-spacing:.1em;font-size:.82rem}h1{margin-bottom:0;font-size:clamp(1.5rem,3vw,2.3rem)}
+.teacher-button,.primary-button,.secondary-button,.next-button,.worksheet-button{min-height:48px;border-radius:14px;padding:10px 18px;font-weight:900;cursor:pointer}
+.teacher-button,.primary-button,.next-button{border:0;background:var(--primary);color:#fff}.secondary-button{border:2px solid var(--primary);background:#fff;color:var(--primary)}.worksheet-button{border:2px solid var(--green);background:#fff;color:#236a46}
+main{width:min(1180px,calc(100% - 28px));margin:24px auto 48px}
+.intro-card,.object-panel,.magnet-panel,.learning-card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.intro-card{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:22px 26px;margin-bottom:22px}.intro-card h2{margin-bottom:6px}.intro-card p{margin-bottom:0;color:var(--sub)}
+.progress-wrap{min-width:200px;text-align:right;font-weight:900}.progress-track{width:200px;height:12px;margin-top:8px;background:#e8eef4;border-radius:999px;overflow:hidden}.progress-bar{height:100%;background:var(--primary);transition:.3s}
+.experiment-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px}.object-panel,.magnet-panel{padding:24px;min-height:520px}
+.panel-heading{display:flex;align-items:center;gap:10px;margin-bottom:18px}.panel-heading h2{margin:0}.step-badge{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--primary);color:#fff;font-weight:900}
+.object-display{min-height:320px;display:grid;place-items:center;padding:22px;border:3px dashed #cfdbe6;border-radius:22px;background:linear-gradient(#fbfdff,#f3f7fb)}
+.object-card{text-align:center}.object-emoji{font-size:clamp(6rem,13vw,10rem);line-height:1}.object-name{margin:14px 0 5px;font-size:1.7rem;font-weight:900}.object-hint{color:var(--sub);font-weight:800}
+.part-buttons{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}.part-button{min-height:46px;padding:8px 14px;border:2px solid var(--line);border-radius:14px;background:#fff;font-weight:900}.part-button.selected{border-color:var(--primary);background:var(--soft-blue);color:var(--primary-dark)}
+.choice-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.choice-button{min-height:126px;border:3px solid var(--line);border-radius:20px;background:#fff;font-size:1.35rem;display:grid;place-items:center;align-content:center;gap:8px;cursor:pointer}.choice-button span{font-size:2rem}.choice-button.selected{border-color:var(--primary);background:var(--soft-blue)}
+.test-heading{margin-top:28px}.test-button{width:100%;min-height:72px;border:0;border-radius:18px;background:linear-gradient(#ffd866,var(--accent));font-size:1.2rem;font-weight:900;box-shadow:0 7px 0 #d6a916}.test-button:disabled{opacity:.45;box-shadow:none}
+.result-box{min-height:130px;margin-top:22px;padding:18px;border:2px solid var(--line);border-radius:18px;display:grid;align-content:center;text-align:center;background:#fbfcfd}.result-box.correct{background:var(--soft-green);border-color:#77c695}.result-box.incorrect{background:var(--soft-red);border-color:#e4a39c}.result-title{font-size:1.5rem;font-weight:900}.result-explanation{line-height:1.7;font-weight:800}.next-button{width:100%;margin-top:16px}
+.learning-card{margin-top:22px;padding:24px}.learning-summary{display:flex;flex-wrap:wrap;gap:10px}.summary-chip{padding:10px 14px;border-radius:999px;font-weight:900}.summary-chip.stick{background:var(--soft-green);color:#1f6b45}.summary-chip.not-stick{background:var(--soft-red);color:#9d332a}
+dialog{border:0;padding:0;border-radius:24px;box-shadow:0 24px 80px rgba(15,32,49,.3)}dialog::backdrop{background:rgba(18,32,48,.55)}.teacher-dialog{width:min(940px,calc(100% - 24px));max-height:92vh;overflow:auto}.teacher-dialog form{padding:26px}
+.dialog-header,.section-title-row,.dialog-actions{display:flex;align-items:center;justify-content:space-between;gap:16px}.close-button{width:44px;height:44px;border:0;border-radius:50%;background:#eef2f6;font-size:1.8rem}
+.setting-section{margin-top:20px;padding:20px;border:1px solid var(--line);border-radius:18px}.stage-option,.toggle-row{display:flex;align-items:flex-start;gap:12px;padding:12px;border-radius:14px}.stage-option input,.toggle-row input{width:22px;height:22px;accent-color:var(--primary)}.stage-option span{display:grid;gap:4px}.stage-option small,.setting-note{color:var(--sub);line-height:1.5}
+.item-checklist{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.item-check{display:flex;align-items:center;gap:9px;padding:11px;border:1px solid var(--line);border-radius:12px;background:#fff}.item-check input{width:20px;height:20px;accent-color:var(--primary)}.item-meta{display:grid;gap:2px}.item-meta small{color:var(--sub)}
+.selected-count{margin:4px 0 0;color:var(--primary);font-weight:900}.mini-actions{display:flex;gap:8px}.mini-actions button{border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 12px}
+.select-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px;border-radius:14px;font-weight:900}.select-row select{min-width:210px;padding:10px;border:2px solid var(--line);border-radius:12px;background:#fff}.worksheet-settings{background:#f5fbf8;border-color:#b9dcca}.worksheet-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dialog-actions{justify-content:flex-end;margin-top:22px;flex-wrap:wrap}.finish-dialog{width:min(480px,calc(100% - 24px))}.finish-content{padding:34px;text-align:center}.finish-icon{font-size:4rem}.finish-actions{display:flex;justify-content:center;gap:12px;margin-top:20px}
+@media(max-width:820px){.topbar,.intro-card{align-items:stretch;flex-direction:column}.teacher-button{width:100%}.progress-wrap,.progress-track{width:100%;text-align:left}.experiment-grid{grid-template-columns:1fr}.item-checklist{grid-template-columns:repeat(2,1fr)}.worksheet-grid{grid-template-columns:1fr}}
+@media(max-width:520px){main{width:calc(100% - 18px)}.object-panel,.magnet-panel,.learning-card{padding:17px}.choice-row,.item-checklist{grid-template-columns:1fr}.dialog-header,.section-title-row,.dialog-actions,.finish-actions{align-items:stretch;flex-direction:column}.select-row{align-items:stretch;flex-direction:column}.select-row select{min-width:0;width:100%}.teacher-actions button{width:100%}}
+
+
+.custom-manager-section {
+  background: #fffdf7;
+  border-color: #ead9a9;
+}
+
+.csv-button,
+.add-custom-button,
+.photo-manager-button {
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 9px 15px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.csv-button {
+  border: 2px solid #496579;
+  background: #fff;
+  color: #314c5e;
+}
+
+.add-custom-button {
+  align-self: end;
+  border: 0;
+  background: #315ea8;
+  color: white;
+}
+
+.photo-manager-button {
+  border: 2px solid #7665a8;
+  background: #fff;
+  color: #564487;
+  margin: 8px 12px;
+}
+
+.custom-add-grid {
+  display: grid;
+  grid-template-columns: 1fr 220px auto;
+  gap: 12px;
+  align-items: end;
+  margin-top: 14px;
+}
+
+.custom-field {
+  display: grid;
+  gap: 6px;
+  font-weight: 900;
+}
+
+.custom-field input,
+.custom-field select {
+  width: 100%;
+  min-height: 44px;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  padding: 9px 11px;
+  background: #fff;
+}
+
+.custom-list-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin: 16px 0 9px;
+  color: var(--sub);
+  font-size: .9rem;
+  font-weight: 800;
+}
+
+.custom-item-list {
+  display: grid;
+  gap: 8px;
+}
+
+.custom-item-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto auto;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.custom-item-row.is-tested {
+  background: #f1faf4;
+}
+
+.custom-use-check {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+}
+
+.custom-item-main {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.custom-item-icon {
+  font-size: 1.5rem;
+}
+
+.custom-item-name {
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+.tested-button,
+.order-button,
+.delete-custom-button {
+  min-height: 36px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 6px 9px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.tested-button.is-tested {
+  border-color: #72b98c;
+  background: #e9f8ef;
+  color: #216542;
+}
+
+.order-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.delete-custom-button {
+  color: #a23731;
+}
+
+.photo-manager {
+  margin: 10px 12px 4px;
+  padding: 12px;
+  border: 1px dashed #9d91c4;
+  border-radius: 14px;
+  background: #faf8ff;
+}
+
+.photo-manager-title {
+  margin-bottom: 10px;
+  font-weight: 900;
+}
+
+.photo-item-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid #e1dded;
+}
+
+.photo-item-row:last-child {
+  border-bottom: 0;
+}
+
+.photo-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 800;
+}
+
+.photo-preview {
+  width: 48px;
+  height: 48px;
+  border: 1px solid #bbb;
+  border-radius: 7px;
+  object-fit: cover;
+  background: #fff;
+}
+
+.photo-upload-label {
+  padding: 7px 10px;
+  border: 1px solid #7665a8;
+  border-radius: 9px;
+  background: #fff;
+  color: #564487;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.photo-upload-label input {
+  display: none;
+}
+
+.photo-clear-button {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.unknown-result-box {
+  display: grid;
+  gap: 10px;
+  text-align: center;
+}
+
+.actual-result-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.actual-result-button {
+  min-height: 50px;
+  border: 2px solid var(--primary);
+  border-radius: 12px;
+  background: white;
+  color: var(--primary-dark);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+@media(max-width:820px){
+  .custom-add-grid{grid-template-columns:1fr 1fr}
+  .add-custom-button{grid-column:1/-1}
+  .custom-item-row{grid-template-columns:auto 1fr auto}
+  .order-buttons{grid-column:2}
+  .delete-custom-button{grid-column:3}
+}
+
+@media(max-width:520px){
+  .custom-add-grid{grid-template-columns:1fr}
+  .custom-item-row{grid-template-columns:auto 1fr}
+  .tested-button,.order-buttons,.delete-custom-button{grid-column:2}
+  .photo-item-row{grid-template-columns:1fr}
+}
+
+
+/* v11: 磁石実験アニメーション */
+.object-display {
+  position: relative;
+  overflow: hidden;
+}
+
+.experiment-animation {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: block;
+}
+
+.animation-magnet {
+  position: absolute;
+  left: 8%;
+  top: 50%;
+  transform: translate(-120%, -50%);
+  font-size: clamp(3.8rem, 8vw, 6rem);
+  z-index: 5;
+  filter: drop-shadow(0 8px 6px rgba(0,0,0,.15));
+}
+
+.animation-target {
+  position: absolute;
+  left: 60%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: clamp(5.5rem, 12vw, 8.5rem);
+  z-index: 4;
+  transition: transform .35s ease;
+}
+
+.animation-label {
+  position: absolute;
+  left: 50%;
+  bottom: 8%;
+  transform: translateX(-50%);
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.95);
+  border: 2px solid var(--line);
+  font-weight: 900;
+  opacity: 0;
+  z-index: 6;
+}
+
+.experiment-animation.run .animation-magnet {
+  animation: magnet-approach 1s ease forwards;
+}
+
+.experiment-animation.stick .animation-target {
+  animation: target-stick 1.15s ease .75s forwards;
+}
+
+.experiment-animation.not-stick .animation-target {
+  animation: target-no-stick .55s ease .85s;
+}
+
+.experiment-animation.show-label .animation-label {
+  animation: label-pop .35s ease forwards;
+}
+
+@keyframes magnet-approach {
+  0%   { transform: translate(-120%, -50%); }
+  100% { transform: translate(150%, -50%); }
+}
+
+@keyframes target-stick {
+  0%   { transform: translate(-50%, -50%); }
+  55%  { transform: translate(-95%, -50%) rotate(-3deg); }
+  100% { transform: translate(-88%, -50%) rotate(-2deg); }
+}
+
+@keyframes target-no-stick {
+  0%,100% { transform: translate(-50%, -50%); }
+  35% { transform: translate(-48%, -50%); }
+  70% { transform: translate(-52%, -50%); }
+}
+
+@keyframes label-pop {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(.95); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experiment-animation.run .animation-magnet,
+  .experiment-animation.stick .animation-target,
+  .experiment-animation.not-stick .animation-target,
+  .experiment-animation.show-label .animation-label {
+    animation-duration: .01ms;
+    animation-delay: 0ms;
+  }
+}
+
+/* v12: embedded basic-item illustrations */
+.item-illustration{display:block;width:min(260px,62vw);height:min(260px,62vw);margin:auto}
+.item-illustration.emoji-fallback{width:auto;height:auto}
+.check-item-name{display:flex;align-items:center;gap:7px}
+.check-illustration{width:40px;height:40px;flex:0 0 40px;display:inline-block}
+.check-illustration.emoji-fallback{font-size:1.5rem;line-height:40px;text-align:center}
+.animation-illustration{display:block;width:clamp(105px,17vw,185px);height:clamp(105px,17vw,185px)}
+.animation-illustration.emoji-fallback{width:auto;height:auto}
+.experiment-animation.not-stick .animation-target{animation:none}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">りか・じっけん</p>
+      <h1>🧲 じしゃくに つく？ つかない？</h1>
+    </div>
+    <button id="teacherModeButton" class="teacher-button" type="button">⚙️ せんせいモード</button>
+  </header>
+
+  <main>
+    <section class="intro-card">
+      <div>
+        <h2>じしゃくを ちかづけて たしかめよう</h2>
+        <p id="stageDescription"></p>
+      </div>
+      <div class="progress-wrap">
+        <span id="progressText">1 / 1</span>
+        <div class="progress-track"><div id="progressBar" class="progress-bar"></div></div>
+      </div>
+    </section>
+
+    <section class="experiment-grid">
+      <article class="object-panel">
+        <div class="panel-heading"><span class="step-badge">1</span><h2>ものを みる</h2></div>
+        <div id="objectDisplay" class="object-display" aria-live="polite"></div>
+        <div id="partButtons" class="part-buttons"></div>
+      </article>
+
+      <article class="magnet-panel">
+        <div class="panel-heading"><span class="step-badge">2</span><h2>よそうする</h2></div>
+        <div class="choice-row">
+          <button class="choice-button" data-prediction="stick" type="button"><span>⭕</span><strong>つく</strong></button>
+          <button class="choice-button" data-prediction="not-stick" type="button"><span>❌</span><strong>つかない</strong></button>
+        </div>
+
+        <div class="panel-heading test-heading"><span class="step-badge">3</span><h2>じっけんする</h2></div>
+        <button id="testButton" class="test-button" type="button" disabled>🧲 じしゃくを ちかづける</button>
+        <div id="resultBox" class="result-box"><p>よそうしてから、じっけんしよう。</p></div>
+        <button id="nextButton" class="next-button" type="button" hidden>つぎへ ▶</button>
+      </article>
+    </section>
+
+    <section class="learning-card">
+      <h2>わかったこと</h2>
+      <div id="learningSummary" class="learning-summary"><p>じっけんすると、ここに けっかが たまります。</p></div>
+    </section>
+  </main>
+
+  <dialog id="teacherDialog" class="teacher-dialog">
+    <form method="dialog" id="teacherForm">
+      <div class="dialog-header">
+        <div><p class="eyebrow">しどうと いんさつの せってい</p><h2>せんせいモード</h2></div>
+        <button class="close-button" value="cancel" aria-label="とじる">×</button>
+      </div>
+
+      <section class="setting-section">
+        <h3>① だんかいを えらぶ</h3>
+        <label class="stage-option"><input type="radio" name="stage" value="1" checked><span><strong>だんかい1：わかりやすい もの（30題材）</strong><small>鉄製品と、木・紙・ゴム・プラスチックなどを比べます。</small></span></label>
+        <label class="stage-option"><input type="radio" name="stage" value="2"><span><strong>だんかい2：ざいしつを くらべる</strong><small>金属でも磁石につく物と、つかない物があることを確かめます。</small></span></label>
+        <label class="stage-option"><input type="radio" name="stage" value="3"><span><strong>だんかい3：ぶいごとに たしかめる</strong><small>1つの道具に違う材質が使われていることを確かめます。</small></span></label>
+      </section>
+
+      <section class="setting-section">
+        <div class="section-title-row">
+          <div><h3>② じっけんする ものを えらぶ</h3><p id="selectedCount" class="selected-count"></p></div>
+          <div class="mini-actions">
+            <button id="selectAllButton" type="button">すべて</button>
+            <button id="clearAllButton" type="button">はずす</button>
+          </div>
+        </div>
+        <div id="itemChecklist" class="item-checklist"></div>
+      </section>
+
+      <section class="setting-section custom-manager-section">
+        <div class="section-title-row">
+          <div>
+            <h3>③ せんせいが 追加する じっけん物</h3>
+            <p class="setting-note">名前とアイコンだけで追加できます。追加した物はこのブラウザに保存されます。</p>
+          </div>
+          <button id="exportCsvButton" class="csv-button" type="button">CSV保存</button>
+        </div>
+
+        <div class="custom-add-grid">
+          <label class="custom-field">
+            <span>なまえ</span>
+            <input id="customItemName" type="text" maxlength="30" placeholder="例：ホワイトボードのペン">
+          </label>
+          <label class="custom-field">
+            <span>アイコン</span>
+            <select id="customItemIcon">
+              <option value="🔩">🔩 金属</option>
+              <option value="📎">📎 文房具</option>
+              <option value="✏️">✏️ えんぴつ</option>
+              <option value="🖊️">🖊️ ペン</option>
+              <option value="🥄">🥄 スプーン</option>
+              <option value="🥫">🥫 かん</option>
+              <option value="🪙">🪙 コイン</option>
+              <option value="🔑">🔑 かぎ</option>
+              <option value="🧷">🧷 ピン</option>
+              <option value="📏">📏 ものさし</option>
+              <option value="🔨">🔨 どうぐ</option>
+              <option value="🧱">🧱 ブロック</option>
+              <option value="🧴">🧴 ようき</option>
+              <option value="🧸">🧸 おもちゃ</option>
+              <option value="📦">📦 はこ</option>
+              <option value="❓">❓ その他</option>
+            </select>
+          </label>
+          <button id="addCustomItemButton" class="add-custom-button" type="button">＋ 追加する</button>
+        </div>
+
+        <div class="custom-list-help">
+          <span>☐ 授業で使う</span>
+          <span>✅ 実験済み／未実験</span>
+          <span>↕ 上下ボタンで授業順を変更</span>
+        </div>
+        <div id="customItemList" class="custom-item-list"></div>
+      </section>
+
+      <section class="setting-section">
+        <h3>④ Webアプリの せってい</h3>
+        <label class="select-row"><span>もんだいすう</span>
+          <select id="questionCountSelect">
+            <option value="3">3もん</option>
+            <option value="5" selected>5もん</option>
+            <option value="10">10もん</option>
+            <option value="15">15もん</option>
+            <option value="20">20もん</option>
+            <option value="30">30もん</option>
+            <option value="all">すべて</option>
+          </select>
+        </label>
+        <label class="toggle-row"><input id="shuffleToggle" type="checkbox" checked><span>じゅんばんを ランダムにする</span></label>
+        <label class="toggle-row"><input id="speechToggle" type="checkbox" checked><span>もんだいと けっかを よみあげる</span></label>
+        <p class="setting-note">同じ題材は1回だけ出ます。段階3では、Webアプリ用に1題材から1部位を選びます。</p>
+      </section>
+
+      <section class="setting-section worksheet-settings">
+        <h3>⑤ ワークシートの せってい</h3>
+        <div class="worksheet-grid">
+          <label class="select-row"><span>ワークシート形式</span>
+            <select id="worksheetTypeSelect">
+              <option value="simple">シンプル：つく・つかない</option>
+              <option value="prediction-result">予想と結果</option>
+              <option value="writing">記述付き</option>
+              <option value="parts">部位まとめ</option>
+            </select>
+          </label>
+          <label class="select-row"><span>ワークシート問題数</span>
+            <select id="worksheetCountSelect">
+              <option value="3">3もん</option>
+              <option value="5" selected>5もん</option>
+              <option value="8">8もん</option>
+              <option value="10">10もん</option>
+              <option value="15">15もん</option>
+              <option value="20">20もん</option>
+              <option value="30">30もん</option>
+              <option value="all">えらんだもの すべて</option>
+            </select>
+          </label>
+        </div>
+        <label class="toggle-row"><input id="answerToggle" type="checkbox"><span>こたえを 入れた教師用も 作る</span></label>
+        <label class="toggle-row"><input id="photoColumnToggle" type="checkbox"><span>ワークシートに 写真欄を 入れる</span></label>
+        <p class="setting-note">写真欄を使う場合は、下の「写真を設定」で各題材の画像を選べます。画像はこのブラウザ内だけで使われます。</p>
+        <button id="openPhotoManagerButton" class="photo-manager-button" type="button">📷 写真を設定</button>
+        <div id="photoManager" class="photo-manager" hidden></div>
+        <p class="setting-note">「部位まとめ」は段階3向けです。はさみなら、刃・持ち手・ねじを1つの問題にまとめます。</p>
+      </section>
+
+      <div class="dialog-actions teacher-actions">
+        <button value="cancel" class="secondary-button">キャンセル</button>
+        <button id="worksheetButton" class="worksheet-button" type="button">📝 ワークシートを つくる</button>
+        <button id="applySettingsButton" class="primary-button" type="button">この せっていで はじめる</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="finishDialog" class="finish-dialog">
+    <div class="finish-content">
+      <div class="finish-icon">🎉</div><h2>じっけん おわり！</h2><p id="finishMessage"></p>
+      <div class="finish-actions">
+        <button id="retryButton" class="secondary-button" type="button">もういちど</button>
+        <button id="finishTeacherButton" class="primary-button" type="button">せんせいモード</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+const items = [
+  {id:"paperclip",stage:1,name:"クリップ",emoji:"📎",material:"てつ",wholeResult:"stick",explanation:"クリップは、てつで できているので じしゃくに つきます。"},
+  {id:"ironNail",stage:1,name:"てつの くぎ",emoji:"🔩",material:"てつ",wholeResult:"stick",explanation:"てつの くぎは、じしゃくに つきます。"},
+  {id:"bolt",stage:1,name:"ボルト",emoji:"🔩",material:"てつ",wholeResult:"stick",explanation:"てつの ボルトは、じしゃくに つきます。"},
+  {id:"nut",stage:1,name:"ナット",emoji:"⬡",material:"てつ",wholeResult:"stick",explanation:"てつの ナットは、じしゃくに つきます。"},
+  {id:"safetyPin",stage:1,name:"あんぜんピン",emoji:"🧷",material:"てつ",wholeResult:"stick",explanation:"あんぜんピンは、てつを ふくむので じしゃくに つきます。"},
+  {id:"thumbtack",stage:1,name:"がびょう",emoji:"📌",material:"てつ",wholeResult:"stick",explanation:"がびょうの はりや かなぐは、じしゃくに つきます。"},
+  {id:"woodPencil",stage:1,name:"えんぴつ",emoji:"✏️",material:"き",wholeResult:"not-stick",explanation:"えんぴつの きの ぶぶんは、じしゃくに つきません。"},
+  {id:"eraser",stage:1,name:"けしゴム",emoji:"◻️",material:"ゴム",wholeResult:"not-stick",explanation:"けしゴムは、じしゃくに つきません。"},
+  {id:"paper",stage:1,name:"かみ",emoji:"📄",material:"かみ",wholeResult:"not-stick",explanation:"かみは、じしゃくに つきません。"},
+  {id:"plasticCap",stage:1,name:"ペットボトルの ふた",emoji:"🔵",material:"プラスチック",wholeResult:"not-stick",explanation:"プラスチックの ふたは、じしゃくに つきません。"},
+
+  {"id":"steelScrew","stage":1,"name":"てつの ねじ","emoji":"🔩","material":"てつ","wholeResult":"stick","explanation":"てつの ねじは、じしゃくに つきます。"},
+  {"id":"steelSpring","stage":1,"name":"てつの バネ","emoji":"🌀","material":"てつ","wholeResult":"stick","explanation":"てつの バネは、じしゃくに つきます。"},
+  {"id":"steelChain","stage":1,"name":"てつの くさり","emoji":"⛓️","material":"てつ","wholeResult":"stick","explanation":"てつの くさりは、じしゃくに つきます。"},
+  {"id":"steelBottleCap","stage":1,"name":"てつの おうかん","emoji":"🔩","material":"てつ","wholeResult":"stick","explanation":"てつの おうかんは、じしゃくに つきます。"},
+  {"id":"steelWire","stage":1,"name":"てつの はりがね","emoji":"➿","material":"てつ","wholeResult":"stick","explanation":"てつの はりがねは、じしゃくに つきます。"},
+  {"id":"steelRuler","stage":1,"name":"てつの ものさし","emoji":"📏","material":"てつ","wholeResult":"stick","explanation":"てつの ものさしは、じしゃくに つきます。"},
+  {"id":"steelHinge","stage":1,"name":"てつの ちょうつがい","emoji":"🔩","material":"てつ","wholeResult":"stick","explanation":"てつの ちょうつがいは、じしゃくに つきます。"},
+  {"id":"steelHook","stage":1,"name":"てつの フック","emoji":"🪝","material":"てつ","wholeResult":"stick","explanation":"てつの フックは、じしゃくに つきます。"},
+  {"id":"steelStaples","stage":1,"name":"ホッチキスの しん","emoji":"📎","material":"てつ","wholeResult":"stick","explanation":"ホッチキスの しんは、じしゃくに つきます。"},
+  {"id":"rubberBand","stage":1,"name":"わゴム","emoji":"🟡","material":"ゴム","wholeResult":"not-stick","explanation":"わゴムは、じしゃくに つきません。"},
+  {"id":"plasticRuler","stage":1,"name":"プラスチックの ものさし","emoji":"📏","material":"プラスチック","wholeResult":"not-stick","explanation":"プラスチックの ものさしは、じしゃくに つきません。"},
+  {"id":"chopsticks","stage":1,"name":"きの はし","emoji":"🥢","material":"き","wholeResult":"not-stick","explanation":"きの はしは、じしゃくに つきません。"},
+  {"id":"marble","stage":1,"name":"ビーだま","emoji":"🔮","material":"ガラス","wholeResult":"not-stick","explanation":"ビーだまは、じしゃくに つきません。"},
+  {"id":"plasticCup","stage":1,"name":"プラスチックの コップ","emoji":"🥤","material":"プラスチック","wholeResult":"not-stick","explanation":"プラスチックの コップは、じしゃくに つきません。"},
+  {"id":"plasticBottle","stage":1,"name":"ペットボトル","emoji":"🧴","material":"プラスチック","wholeResult":"not-stick","explanation":"ペットボトルは、じしゃくに つきません。"},
+  {"id":"sponge","stage":1,"name":"スポンジ","emoji":"🧽","material":"スポンジ","wholeResult":"not-stick","explanation":"スポンジは、じしゃくに つきません。"},
+  {"id":"cloth","stage":1,"name":"ハンカチ","emoji":"🟦","material":"ぬの","wholeResult":"not-stick","explanation":"ハンカチは、じしゃくに つきません。"},
+  {"id":"cork","stage":1,"name":"コルク","emoji":"🟫","material":"コルク","wholeResult":"not-stick","explanation":"コルクは、じしゃくに つきません。"},
+  {"id":"ceramicPlate","stage":1,"name":"とうきの さら","emoji":"🍽️","material":"とうき","wholeResult":"not-stick","explanation":"とうきの さらは、じしゃくに つきません。"},
+  {"id":"cardboardBox","stage":1,"name":"ダンボールばこ","emoji":"📦","material":"かみ","wholeResult":"not-stick","explanation":"ダンボールばこは、じしゃくに つきません。"},
+
+  {id:"steelCan",stage:2,name:"スチールかん",emoji:"🥫",material:"スチール",wholeResult:"stick",explanation:"スチールかんには てつが ふくまれるので、じしゃくに つきます。"},
+  {id:"aluminumCan",stage:2,name:"アルミかん",emoji:"🥫",material:"アルミニウム",wholeResult:"not-stick",explanation:"アルミニウムは きんぞくですが、ふつうの じしゃくには つきません。"},
+  {id:"tenYen",stage:2,name:"10えんだま",emoji:"🪙",material:"どう",wholeResult:"not-stick",explanation:"10えんだまは おもに どうで できているので、じしゃくに つきません。"},
+  {id:"hundredYen",stage:2,name:"100えんだま",emoji:"🪙",material:"はくどう",wholeResult:"not-stick",explanation:"100えんだまは、ふつうの じしゃくには つきません。"},
+  {id:"aluminumFoil",stage:2,name:"アルミホイル",emoji:"▭",material:"アルミニウム",wholeResult:"not-stick",explanation:"アルミホイルは、じしゃくに つきません。"},
+  {id:"copperWire",stage:2,name:"どうせん",emoji:"🧵",material:"どう",wholeResult:"not-stick",explanation:"どうせんの どうは、じしゃくに つきません。"},
+  {id:"ironSpoon",stage:2,name:"てつの スプーン",emoji:"🥄",material:"てつ",wholeResult:"stick",explanation:"てつを ふくむ スプーンは、じしゃくに つきます。"},
+  {id:"plasticSpoon",stage:2,name:"プラスチックの スプーン",emoji:"🥄",material:"プラスチック",wholeResult:"not-stick",explanation:"プラスチックの スプーンは、じしゃくに つきません。"},
+  {id:"ironWasher",stage:2,name:"てつの ワッシャー",emoji:"⭕",material:"てつ",wholeResult:"stick",explanation:"てつの ワッシャーは、じしゃくに つきます。"},
+  {id:"woodBlock",stage:2,name:"きの ブロック",emoji:"🟫",material:"き",wholeResult:"not-stick",explanation:"きの ブロックは、じしゃくに つきません。"},
+
+  {id:"scissors",stage:3,name:"はさみ",emoji:"✂️",parts:[
+    {id:"blade",name:"は",result:"stick",explanation:"はは、てつを ふくむので じしゃくに つきます。"},
+    {id:"handle",name:"もちて",result:"not-stick",explanation:"プラスチックの もちては、じしゃくに つきません。"},
+    {id:"screw",name:"ねじ",result:"stick",explanation:"ねじは、てつを ふくむので じしゃくに つきます。"}]},
+  {id:"cutter",stage:3,name:"カッターナイフ",emoji:"🔪",parts:[
+    {id:"blade",name:"は",result:"stick",explanation:"はは、じしゃくに つきます。"},
+    {id:"body",name:"ほんたい",result:"not-stick",explanation:"プラスチックの ほんたいは、じしゃくに つきません。"},
+    {id:"slider",name:"スライダー",result:"stick",explanation:"てつを ふくむ スライダーは、じしゃくに つきます。"}]},
+  {id:"stapler",stage:3,name:"ホッチキス",emoji:"📎",parts:[
+    {id:"needle",name:"しん",result:"stick",explanation:"ホッチキスの しんは、じしゃくに つきます。"},
+    {id:"cover",name:"カバー",result:"not-stick",explanation:"プラスチックの カバーは、じしゃくに つきません。"},
+    {id:"base",name:"したの かなぐ",result:"stick",explanation:"したの かなぐは、じしゃくに つきます。"}]},
+  {id:"pencilFerrule",stage:3,name:"けしゴムつき えんぴつ",emoji:"✏️",parts:[
+    {id:"wood",name:"きの ぶぶん",result:"not-stick",explanation:"きの ぶぶんは、じしゃくに つきません。"},
+    {id:"band",name:"ぎんいろの わ",result:"stick",explanation:"てつを ふくむ わは、じしゃくに つきます。"},
+    {id:"eraser",name:"けしゴム",result:"not-stick",explanation:"けしゴムは、じしゃくに つきません。"}]},
+  {id:"binderClip",stage:3,name:"ダブルクリップ",emoji:"🗜️",parts:[
+    {id:"body",name:"くろい ぶぶん",result:"stick",explanation:"くろい ぶぶんは、じしゃくに つきます。"},
+    {id:"arms",name:"ぎんいろの もちて",result:"stick",explanation:"ぎんいろの もちても、じしゃくに つきます。"}]},
+  {id:"screwdriver",stage:3,name:"ドライバー",emoji:"🪛",parts:[
+    {id:"shaft",name:"ぎんいろの じく",result:"stick",explanation:"ぎんいろの じくは、じしゃくに つきます。"},
+    {id:"handle",name:"もちて",result:"not-stick",explanation:"プラスチックの もちては、じしゃくに つきません。"}]},
+  {id:"tapeMeasure",stage:3,name:"メジャー",emoji:"📏",parts:[
+    {id:"tape",name:"テープ",result:"stick",explanation:"てつを ふくむ テープは、じしゃくに つきます。"},
+    {id:"case",name:"ケース",result:"not-stick",explanation:"プラスチックの ケースは、じしゃくに つきません。"},
+    {id:"hook",name:"さきの かなぐ",result:"stick",explanation:"さきの かなぐは、じしゃくに つきます。"}]},
+  {id:"ballpointPen",stage:3,name:"ボールペン",emoji:"🖊️",parts:[
+    {id:"tip",name:"ペンさき",result:"stick",explanation:"てつを ふくむ ペンさきは、じしゃくに つきます。"},
+    {id:"body",name:"じく",result:"not-stick",explanation:"プラスチックの じくは、じしゃくに つきません。"},
+    {id:"clip",name:"クリップ",result:"stick",explanation:"てつを ふくむ クリップは、じしゃくに つきます。"}]},
+  {id:"hammer",stage:3,name:"ハンマー",emoji:"🔨",parts:[
+    {id:"head",name:"あたま",result:"stick",explanation:"てつの あたまは、じしゃくに つきます。"},
+    {id:"handle",name:"え",result:"not-stick",explanation:"きや ゴムの えは、じしゃくに つきません。"}]},
+  {id:"keyRing",stage:3,name:"キーホルダー",emoji:"🔑",parts:[
+    {id:"ring",name:"リング",result:"stick",explanation:"てつを ふくむ リングは、じしゃくに つきます。"},
+    {id:"tag",name:"かざり",result:"not-stick",explanation:"プラスチックの かざりは、じしゃくに つきません。"}]}
+];
+
+const basicIllustrations = {"paperclip":"<path d=\"M180 360V137a77 77 0 0 1 154 0v222a105 105 0 0 1-210 0V135a49 49 0 0 1 98 0v198\" fill=\"none\" stroke=\"#657788\" stroke-width=\"24\" stroke-linecap=\"round\"/><path d=\"M180 360V137a77 77 0 0 1 154 0v222\" fill=\"none\" stroke=\"#dbe3e9\" stroke-width=\"8\" stroke-linecap=\"round\"/>","ironNail":"<g transform=\"rotate(34 256 256)\"><rect x=\"214\" y=\"90\" width=\"74\" height=\"310\" rx=\"8\" fill=\"#c7d1da\" /><path d=\"M214 400L251 465L288 400Z\" fill=\"#536473\" /><ellipse cx=\"251\" cy=\"87\" rx=\"80\" ry=\"27\" fill=\"#536473\" /><ellipse cx=\"251\" cy=\"77\" rx=\"80\" ry=\"25\" fill=\"#c7d1da\" /><path d=\"M234 114L234 371\" fill=\"none\" stroke=\"#edf2f5\" stroke-width=\"8\" stroke-linecap=\"round\"/></g>","bolt":"<g transform=\"rotate(37 256 256)\"><rect x=\"212\" y=\"130\" width=\"88\" height=\"285\" rx=\"6\" fill=\"#c7d1da\" /><path d=\"M215 245L297 230\" fill=\"none\" stroke=\"#536473\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M215 269L297 254\" fill=\"none\" stroke=\"#536473\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M215 293L297 278\" fill=\"none\" stroke=\"#536473\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M215 317L297 302\" fill=\"none\" stroke=\"#536473\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M215 341L297 326\" fill=\"none\" stroke=\"#536473\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M215 365L297 350\" fill=\"none\" stroke=\"#536473\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M215 389L297 374\" fill=\"none\" stroke=\"#536473\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M161 97L198 53H314L351 97L314 147H198Z\" fill=\"#c7d1da\" /><path d=\"M161 97L198 147H314L351 97V126L314 178H198L161 126Z\" fill=\"#536473\" /></g>","nut":"<path d=\"M135 102L256 43L377 102L429 256L377 410L256 469L135 410L83 256Z\" fill=\"#536473\" /><path d=\"M135 85L256 26L377 85L429 239L377 393L256 452L135 393L83 239Z\" fill=\"#c7d1da\" /><ellipse cx=\"256\" cy=\"238\" rx=\"91\" ry=\"91\" fill=\"#536473\" /><ellipse cx=\"256\" cy=\"249\" rx=\"68\" ry=\"68\" fill=\"#fff\" /><path d=\"M185 238a71 71 0 0 1 142 0\" fill=\"none\" stroke=\"#eef3f6\" stroke-width=\"9\"/>","safetyPin":"<g transform=\"rotate(-30 256 256)\"><path d=\"M170 120L170 345Q170 412 240 412Q310 412 310 345L310 120L280 110L280 340Q280 382 240 382Q200 382 200 340L200 145\" fill=\"none\" stroke=\"#81929e\" stroke-width=\"20\" stroke-linecap=\"round\"/><rect x=\"145\" y=\"75\" width=\"190\" height=\"90\" rx=\"25\" fill=\"#c7d1da\" /><path d=\"M178 96L302 96\" fill=\"none\" stroke=\"#edf2f5\" stroke-width=\"8\" stroke-linecap=\"round\"/></g>","thumbtack":"<g transform=\"rotate(24 256 256)\"><ellipse cx=\"256\" cy=\"165\" rx=\"101\" ry=\"62\" fill=\"#c7d1da\" /><rect x=\"220\" y=\"161\" width=\"72\" height=\"114\" rx=\"8\" fill=\"#536473\" /><path d=\"M236 270H276L256 455Z\" fill=\"#c7d1da\" /><ellipse cx=\"256\" cy=\"147\" rx=\"108\" ry=\"52\" fill=\"#aebec9\" /><ellipse cx=\"256\" cy=\"135\" rx=\"105\" ry=\"49\" fill=\"#c7d1da\" /></g>","woodPencil":"<g transform=\"rotate(35 256 256)\"><rect x=\"223\" y=\"54\" width=\"66\" height=\"338\" rx=\"6\" fill=\"#f5bf39\" /><rect x=\"271\" y=\"54\" width=\"18\" height=\"338\" rx=\"4\" fill=\"#d38f21\" /><path d=\"M223 392H289L256 471Z\" fill=\"#e8bf8e\" /><path d=\"M244 442L256 471L268 442Z\" fill=\"#35414a\" /><rect x=\"223\" y=\"54\" width=\"66\" height=\"24\" rx=\"6\" fill=\"#e38a33\" /></g>","eraser":"<g transform=\"rotate(-20 256 256)\"><rect x=\"108\" y=\"143\" width=\"296\" height=\"225\" rx=\"22\" fill=\"#ece5d8\" /><rect x=\"108\" y=\"143\" width=\"185\" height=\"225\" rx=\"22\" fill=\"#397dc4\" /><rect x=\"140\" y=\"143\" width=\"142\" height=\"225\" rx=\"0\" fill=\"#397dc4\" /><path d=\"M108 290H293V368H130Q108 368 108 346Z\" fill=\"#2461a4\" /><path d=\"M293 161L293 349\" fill=\"none\" stroke=\"#6e7c8b\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M128 158L273 158\" fill=\"none\" stroke=\"#6bb4ee\" stroke-width=\"8\" stroke-linecap=\"round\"/></g>","paper":"<path d=\"M135 54H326L402 130V455H135Z\" fill=\"#fff\" /><path d=\"M326 54V130H402Z\" fill=\"#dde5ec\" /><path d=\"M175 185L355 185\" fill=\"none\" stroke=\"#9baec0\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M175 234L355 234\" fill=\"none\" stroke=\"#9baec0\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M175 283L355 283\" fill=\"none\" stroke=\"#9baec0\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M175 332L355 332\" fill=\"none\" stroke=\"#9baec0\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M175 381L355 381\" fill=\"none\" stroke=\"#9baec0\" stroke-width=\"7\" stroke-linecap=\"round\"/>","plasticCap":"<ellipse cx=\"256\" cy=\"300\" rx=\"163\" ry=\"99\" fill=\"#1d6fab\" /><rect x=\"93\" y=\"204\" width=\"326\" height=\"99\" rx=\"10\" fill=\"#328fd1\" /><path d=\"M108 217L108 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M126 217L126 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M144 217L144 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M162 217L162 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M180 217L180 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M198 217L198 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M216 217L216 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M234 217L234 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M252 217L252 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M270 217L270 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M288 217L288 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M306 217L306 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M324 217L324 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M342 217L342 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M360 217L360 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M378 217L378 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M396 217L396 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M414 217L414 302\" fill=\"none\" stroke=\"#1d6fab\" stroke-width=\"7\" stroke-linecap=\"round\"/><ellipse cx=\"256\" cy=\"203\" rx=\"163\" ry=\"79\" fill=\"#5ab4eb\" /><ellipse cx=\"256\" cy=\"203\" rx=\"121\" ry=\"52\" fill=\"#4299d7\" />","steelScrew":"<g transform=\"rotate(35 256 256)\"><path d=\"M214 122H298V382L256 455L214 382Z\" fill=\"#c7d1da\" /><path d=\"M213 171L299 152\" fill=\"none\" stroke=\"#536473\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M213 196L299 177\" fill=\"none\" stroke=\"#536473\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M213 221L299 202\" fill=\"none\" stroke=\"#536473\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M213 246L299 227\" fill=\"none\" stroke=\"#536473\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M213 271L299 252\" fill=\"none\" stroke=\"#536473\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M213 296L299 277\" fill=\"none\" stroke=\"#536473\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M213 321L299 302\" fill=\"none\" stroke=\"#536473\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M213 346L299 327\" fill=\"none\" stroke=\"#536473\" stroke-width=\"9\" stroke-linecap=\"round\"/><path d=\"M213 371L299 352\" fill=\"none\" stroke=\"#536473\" stroke-width=\"9\" stroke-linecap=\"round\"/><ellipse cx=\"256\" cy=\"119\" rx=\"90\" ry=\"42\" fill=\"#536473\" /><ellipse cx=\"256\" cy=\"105\" rx=\"90\" ry=\"42\" fill=\"#c7d1da\" /><path d=\"M218 105L294 105\" fill=\"none\" stroke=\"#536473\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M256 76L256 130\" fill=\"none\" stroke=\"#536473\" stroke-width=\"10\" stroke-linecap=\"round\"/></g>","steelSpring":"<g transform=\"rotate(-15 256 256)\"><path d=\"M150 82Q80 82 80 127Q80 172 150 172H362Q432 172 432 211Q432 250 362 250H150Q80 250 80 289Q80 328 150 328H362Q432 328 432 367Q432 406 362 406H150\" fill=\"none\" stroke=\"#617587\" stroke-width=\"28\" stroke-linecap=\"round\"/><path d=\"M150 78Q85 78 85 122Q85 164 150 164H362Q427 164 427 207Q427 243 362 243H150Q85 243 85 283Q85 321 150 321H362Q427 321 427 361Q427 398 362 398H150\" fill=\"none\" stroke=\"#dfe8ee\" stroke-width=\"8\" stroke-linecap=\"round\"/></g>","steelChain":"<g transform=\"rotate(-35 141 150)\"><rect x=\"75\" y=\"50\" width=\"133\" height=\"200\" rx=\"65\" fill=\"none\" stroke=\"#6c7e8b\" stroke-width=\"24\"/><rect x=\"78\" y=\"54\" width=\"127\" height=\"191\" rx=\"62\" fill=\"none\" stroke=\"#d8e0e5\" stroke-width=\"7\"/></g><g transform=\"rotate(-55 238 242)\"><rect x=\"172\" y=\"142\" width=\"133\" height=\"200\" rx=\"65\" fill=\"none\" stroke=\"#6c7e8b\" stroke-width=\"24\"/><rect x=\"175\" y=\"146\" width=\"127\" height=\"191\" rx=\"62\" fill=\"none\" stroke=\"#d8e0e5\" stroke-width=\"7\"/></g><g transform=\"rotate(-35 335 334)\"><rect x=\"269\" y=\"234\" width=\"133\" height=\"200\" rx=\"65\" fill=\"none\" stroke=\"#6c7e8b\" stroke-width=\"24\"/><rect x=\"272\" y=\"238\" width=\"127\" height=\"191\" rx=\"62\" fill=\"none\" stroke=\"#d8e0e5\" stroke-width=\"7\"/></g>","steelBottleCap":"<polygon points=\"426.0,256.0 403.7,282.0 415.7,314.1 385.9,331.0 386.2,365.3 352.4,370.9 341.0,403.2 307.3,397.0 285.5,423.4 256.0,406.0 226.5,423.4 204.7,397.0 171.0,403.2 159.6,370.9 125.8,365.3 126.1,331.0 96.3,314.1 108.3,282.0 86.0,256.0 108.3,230.0 96.3,197.9 126.1,181.0 125.8,146.7 159.6,141.1 171.0,108.8 204.7,115.0 226.5,88.6 256.0,106.0 285.5,88.6 307.3,115.0 341.0,108.8 352.4,141.1 386.2,146.7 385.9,181.0 415.7,197.9 403.7,230.0\" fill=\"#8697a5\"/><ellipse cx=\"256\" cy=\"256\" rx=\"130\" ry=\"130\" fill=\"#c7d1da\" /><ellipse cx=\"256\" cy=\"256\" rx=\"105\" ry=\"105\" fill=\"#edf2f5\" />","steelWire":"<path d=\"M408 369C438 299 390 98 256 98S86 180 86 263S142 408 258 408S417 302 385 204S203 143 163 223S227 353 305 303S328 220 267 229L220 262\" fill=\"none\" stroke=\"#6d7d8c\" stroke-width=\"24\" stroke-linecap=\"round\"/><path d=\"M408 369C438 299 390 98 256 98S86 180 86 263S142 408 258 408S417 302 385 204S203 143 163 223\" fill=\"none\" stroke=\"#dce5eb\" stroke-width=\"7\"/>","steelRuler":"<g transform=\"rotate(-33 256 256)\"><rect x=\"70\" y=\"196\" width=\"372\" height=\"119\" rx=\"9\" fill=\"#c7d1da\" /><path d=\"M86 205L86 252\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M103 205L103 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M120 205L120 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M137 205L137 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M154 205L154 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M171 205L171 252\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M188 205L188 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M205 205L205 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M222 205L222 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M239 205L239 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M256 205L256 252\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M273 205L273 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M290 205L290 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M307 205L307 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M324 205L324 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M341 205L341 252\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M358 205L358 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M375 205L375 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M392 205L392 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M409 205L409 230\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M426 205L426 252\" fill=\"none\" stroke=\"#43515e\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"414\" cy=\"282\" rx=\"9\" ry=\"9\" fill=\"#fff\" /></g>","plasticRuler":"<g transform=\"rotate(-33 256 256)\"><rect x=\"70\" y=\"196\" width=\"372\" height=\"119\" rx=\"9\" fill=\"#85d8ee\" /><path d=\"M86 205L86 252\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M103 205L103 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M120 205L120 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M137 205L137 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M154 205L154 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M171 205L171 252\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M188 205L188 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M205 205L205 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M222 205L222 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M239 205L239 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M256 205L256 252\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M273 205L273 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M290 205L290 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M307 205L307 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M324 205L324 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M341 205L341 252\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M358 205L358 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M375 205L375 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M392 205L392 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M409 205L409 230\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M426 205L426 252\" fill=\"none\" stroke=\"#256a85\" stroke-width=\"6\" stroke-linecap=\"round\"/><ellipse cx=\"414\" cy=\"282\" rx=\"9\" ry=\"9\" fill=\"#fff\" /></g>","steelHinge":"<rect x=\"87\" y=\"123\" width=\"160\" height=\"268\" rx=\"12\" fill=\"#c7d1da\" /><rect x=\"265\" y=\"123\" width=\"160\" height=\"268\" rx=\"12\" fill=\"#c7d1da\" /><rect x=\"230\" y=\"104\" width=\"52\" height=\"306\" rx=\"16\" fill=\"#718391\" /><ellipse cx=\"127\" cy=\"169\" rx=\"17\" ry=\"17\" fill=\"#697987\" /><ellipse cx=\"127\" cy=\"345\" rx=\"17\" ry=\"17\" fill=\"#697987\" /><ellipse cx=\"208\" cy=\"169\" rx=\"17\" ry=\"17\" fill=\"#697987\" /><ellipse cx=\"208\" cy=\"345\" rx=\"17\" ry=\"17\" fill=\"#697987\" /><ellipse cx=\"305\" cy=\"169\" rx=\"17\" ry=\"17\" fill=\"#697987\" /><ellipse cx=\"305\" cy=\"345\" rx=\"17\" ry=\"17\" fill=\"#697987\" /><ellipse cx=\"386\" cy=\"169\" rx=\"17\" ry=\"17\" fill=\"#697987\" /><ellipse cx=\"386\" cy=\"345\" rx=\"17\" ry=\"17\" fill=\"#697987\" /><path d=\"M233 166L279 166\" fill=\"none\" stroke=\"#edf2f5\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M233 229L279 229\" fill=\"none\" stroke=\"#edf2f5\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M233 292L279 292\" fill=\"none\" stroke=\"#edf2f5\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M233 355L279 355\" fill=\"none\" stroke=\"#edf2f5\" stroke-width=\"6\" stroke-linecap=\"round\"/>","steelHook":"<path d=\"M259 63V306Q259 408 351 408Q420 408 420 328\" fill=\"none\" stroke=\"#687d8d\" stroke-width=\"44\" stroke-linecap=\"round\"/><ellipse cx=\"259\" cy=\"79\" rx=\"56\" ry=\"56\" fill=\"#c1cdd6\" /><ellipse cx=\"259\" cy=\"79\" rx=\"30\" ry=\"30\" fill=\"#fff\" /><path d=\"M271 132V306Q271 390 351 390Q397 390 404 338\" fill=\"none\" stroke=\"#dce5eb\" stroke-width=\"9\" stroke-linecap=\"round\"/>","steelStaples":"<path d=\"M260 294L445 294V417H424V318H281V417H260Z\" fill=\"#c7d1da\" /><path d=\"M242 283L430 283V406H409V307H263V406H242Z\" fill=\"#c7d1da\" /><path d=\"M224 272L415 272V395H394V296H245V395H224Z\" fill=\"#c7d1da\" /><path d=\"M206 261L400 261V384H379V285H227V384H206Z\" fill=\"#c7d1da\" /><path d=\"M188 250L385 250V373H364V274H209V373H188Z\" fill=\"#c7d1da\" /><path d=\"M170 239L370 239V362H349V263H191V362H170Z\" fill=\"#c7d1da\" /><path d=\"M152 228L355 228V351H334V252H173V351H152Z\" fill=\"#c7d1da\" /><path d=\"M134 217L340 217V340H319V241H155V340H134Z\" fill=\"#c7d1da\" /><path d=\"M116 206L325 206V329H304V230H137V329H116Z\" fill=\"#c7d1da\" /><path d=\"M98 195L310 195V318H289V219H119V318H98Z\" fill=\"#c7d1da\" />","rubberBand":"<ellipse cx=\"256\" cy=\"257\" rx=\"169\" ry=\"103\" transform=\"rotate(-24 256 257)\" stroke=\"#b98420\" stroke-width=\"25\" fill=\"none\"/><ellipse cx=\"256\" cy=\"251\" rx=\"169\" ry=\"103\" transform=\"rotate(-24 256 251)\" stroke=\"#efc75e\" stroke-width=\"17\" fill=\"none\"/>","chopsticks":"<g transform=\"rotate(34 256 256)\"><path d=\"M154 66H193L184 453L169 453Z\" fill=\"#dca15c\" /><path d=\"M284 66H323L314 453L299 453Z\" fill=\"#c78b4d\" /><path d=\"M170 81L175 420\" fill=\"none\" stroke=\"#efbd80\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M300 81L305 420\" fill=\"none\" stroke=\"#e8b477\" stroke-width=\"5\" stroke-linecap=\"round\"/></g>","marble":"<ellipse cx=\"256\" cy=\"258\" rx=\"173\" ry=\"173\" fill=\"#a0dff0\" /><path d=\"M107 302C181 159 231 395 385 175C421 214 429 307 369 375C223 434 190 233 107 330Z\" fill=\"#42a7c0\" /><ellipse cx=\"191\" cy=\"166\" rx=\"55\" ry=\"29\" fill=\"#e7faff\" transform=\"rotate(-32 191 166)\"/><ellipse cx=\"328\" cy=\"358\" rx=\"31\" ry=\"15\" fill=\"#6cc7d9\" />","plasticCup":"<path d=\"M116 141L157 405Q256 453 355 405L396 141Z\" fill=\"#77beea\" /><ellipse cx=\"256\" cy=\"140\" rx=\"140\" ry=\"53\" fill=\"#b2e2fb\" /><ellipse cx=\"256\" cy=\"141\" rx=\"113\" ry=\"34\" fill=\"#508fc0\" /><path d=\"M153 188L173 386L199 401L180 190Z\" fill=\"#b4e6fc\" />","plasticBottle":"<path d=\"M196 84H316V131Q316 147 348 172Q371 190 371 230V412Q371 455 256 455Q141 455 141 412V230Q141 190 164 172Q196 147 196 131Z\" fill=\"#c2e9f8\" /><rect x=\"188\" y=\"51\" width=\"136\" height=\"49\" rx=\"12\" fill=\"#4e9ddc\" /><rect x=\"142\" y=\"252\" width=\"228\" height=\"92\" rx=\"8\" fill=\"#71bad5\" /><path d=\"M169 200L169 239\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M172 365L172 408\" fill=\"none\" stroke=\"#fff\" stroke-width=\"10\" stroke-linecap=\"round\"/>","sponge":"<path d=\"M101 164L160 108H399L453 175V340L393 407H101Z\" fill=\"#e7b743\" /><path d=\"M101 164H393L453 175L393 224H101Z\" fill=\"#f8dc67\" /><rect x=\"101\" y=\"204\" width=\"292\" height=\"203\" rx=\"15\" fill=\"#f2ce55\" /><ellipse cx=\"145\" cy=\"245\" rx=\"10\" ry=\"6.800000000000001\" fill=\"#cc9b36\" /><ellipse cx=\"204\" cy=\"237\" rx=\"14\" ry=\"9.520000000000001\" fill=\"#cc9b36\" /><ellipse cx=\"273\" cy=\"258\" rx=\"9\" ry=\"6.12\" fill=\"#cc9b36\" /><ellipse cx=\"350\" cy=\"243\" rx=\"15\" ry=\"10.200000000000001\" fill=\"#cc9b36\" /><ellipse cx=\"175\" cy=\"294\" rx=\"14\" ry=\"9.520000000000001\" fill=\"#cc9b36\" /><ellipse cx=\"236\" cy=\"323\" rx=\"10\" ry=\"6.800000000000001\" fill=\"#cc9b36\" /><ellipse cx=\"315\" cy=\"299\" rx=\"12\" ry=\"8.16\" fill=\"#cc9b36\" /><ellipse cx=\"145\" cy=\"358\" rx=\"11\" ry=\"7.48\" fill=\"#cc9b36\" /><ellipse cx=\"362\" cy=\"368\" rx=\"9\" ry=\"6.12\" fill=\"#cc9b36\" />","cloth":"<path d=\"M83 106L414 87L438 402L118 428Z\" fill=\"#75b6de\" /><path d=\"M105 132L392 116L412 379L137 399Z\" fill=\"none\" stroke=\"#f4faff\" stroke-width=\"10\" stroke-dasharray=\"17 10\"/><path d=\"M83 106L207 232L414 87\" fill=\"none\" stroke=\"#4d8ab6\" stroke-width=\"8\"/><path d=\"M207 232L118 428\" fill=\"none\" stroke=\"#4d8ab6\" stroke-width=\"6\"/>","cork":"<g transform=\"rotate(24 256 256)\"><path d=\"M147 156L175 393Q256 425 337 393L365 156Z\" fill=\"#bd925b\" /><ellipse cx=\"256\" cy=\"156\" rx=\"109\" ry=\"56\" fill=\"#e0b67c\" /><ellipse cx=\"190\" cy=\"220\" rx=\"7\" ry=\"4\" fill=\"#92683e\" /><ellipse cx=\"281\" cy=\"200\" rx=\"10\" ry=\"5\" fill=\"#92683e\" /><ellipse cx=\"310\" cy=\"260\" rx=\"8\" ry=\"6\" fill=\"#92683e\" /><ellipse cx=\"225\" cy=\"290\" rx=\"12\" ry=\"6\" fill=\"#92683e\" /><ellipse cx=\"190\" cy=\"340\" rx=\"8\" ry=\"5\" fill=\"#92683e\" /><ellipse cx=\"300\" cy=\"369\" rx=\"10\" ry=\"5\" fill=\"#92683e\" /><ellipse cx=\"245\" cy=\"155\" rx=\"9\" ry=\"4\" fill=\"#92683e\" /><ellipse cx=\"210\" cy=\"135\" rx=\"7\" ry=\"4\" fill=\"#92683e\" /><ellipse cx=\"300\" cy=\"155\" rx=\"6\" ry=\"5\" fill=\"#92683e\" /></g>","ceramicPlate":"<ellipse cx=\"256\" cy=\"273\" rx=\"181\" ry=\"146\" fill=\"#c8d8df\" /><ellipse cx=\"256\" cy=\"250\" rx=\"181\" ry=\"146\" fill=\"#f7f9fb\" /><ellipse cx=\"256\" cy=\"250\" rx=\"127\" ry=\"98\" fill=\"#e6edf2\" /><ellipse cx=\"256\" cy=\"250\" rx=\"111\" ry=\"81\" fill=\"#fff\" /><path d=\"M97 250A159 124 0 0 1 415 250\" fill=\"none\" stroke=\"#538cb9\" stroke-width=\"9\"/>","cardboardBox":"<path d=\"M71 169L256 85L441 169L256 259Z\" fill=\"#dcb47d\" /><path d=\"M71 169L256 259V439L71 349Z\" fill=\"#bd8d53\" /><path d=\"M256 259L441 169V349L256 439Z\" fill=\"#b37e46\" /><path d=\"M222 101L405 185L367 203L184 118Z\" fill=\"#eee0bd\" /><path d=\"M367 203L405 185V246L367 265Z\" fill=\"#eee0bd\" /><path d=\"M256 259L256 439\" fill=\"none\" stroke=\"#80552e\" stroke-width=\"7\" stroke-linecap=\"round\"/>"};
+
+function itemVisual(item, className="item-illustration"){
+  const key=item.sourceId||item.id, body=basicIllustrations[key];
+  if(!body)return `<span class="${className} emoji-fallback" aria-hidden="true">${esc(item.emoji||"❓")}</span>`;
+  return `<svg class="${className}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><g stroke="#435363" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">${body}</g></svg>`;
+}
+
+const stageTexts = {
+  1:"まずは、ものぜんたいが じしゃくに つくか たしかめます。",
+  2:"ざいしつを くらべながら、じしゃくに つくか たしかめます。",
+  3:"ひとつの ものでも、ぶいによって けっかが ちがうか たしかめます。"
+};
+
+const $ = id => document.getElementById(id);
+const objectDisplay=$("objectDisplay"), partButtons=$("partButtons"), resultBox=$("resultBox");
+const testButton=$("testButton"), nextButton=$("nextButton"), learningSummary=$("learningSummary");
+const progressText=$("progressText"), progressBar=$("progressBar"), stageDescription=$("stageDescription");
+const teacherDialog=$("teacherDialog"), finishDialog=$("finishDialog"), itemChecklist=$("itemChecklist");
+const questionCountSelect=$("questionCountSelect"), worksheetTypeSelect=$("worksheetTypeSelect");
+const worksheetCountSelect=$("worksheetCountSelect"), answerToggle=$("answerToggle");
+const shuffleToggle=$("shuffleToggle"), speechToggle=$("speechToggle");
+const customItemList=$("customItemList"), customItemName=$("customItemName"), customItemIcon=$("customItemIcon");
+const photoColumnToggle=$("photoColumnToggle"), photoManager=$("photoManager");
+
+let currentStage=1, selectedItemIds=[], queue=[], currentIndex=0, currentPrediction=null, currentPartId=null, results=[], speechEnabled=true;
+let customItems = loadCustomItems();
+let itemPhotos = loadItemPhotos();
+
+function loadCustomItems(){
+  try{return JSON.parse(localStorage.getItem("magnetCustomItems")||"[]");}catch(e){return [];}
+}
+function saveCustomItems(){localStorage.setItem("magnetCustomItems",JSON.stringify(customItems));}
+function loadItemPhotos(){
+  try{return JSON.parse(localStorage.getItem("magnetItemPhotos")||"{}");}catch(e){return {};}
+}
+function saveItemPhotos(){
+  try{localStorage.setItem("magnetItemPhotos",JSON.stringify(itemPhotos));}
+  catch(e){alert("写真の保存容量がいっぱいです。写真の枚数やサイズを減らしてください。");}
+}
+function allAvailableItems(){
+  const customs=customItems.map((x,i)=>({
+    id:x.id,stage:0,name:x.name,emoji:x.icon,material:"先生追加",wholeResult:x.result||null,
+    explanation:x.result==="stick"?"実験では、じしゃくに つきました。":x.result==="not-stick"?"実験では、じしゃくに つきませんでした。":"実物で たしかめましょう。",
+    custom:true,tested:!!x.tested,order:i
+  }));
+  return [...items,...customs];
+}
+
+
+function shuffle(array){const a=[...array];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function getItem(id){return allAvailableItems().find(x=>x.id===id);}
+function getPart(item,id){return item.parts?.find(x=>x.id===id);}
+function speak(text){if(!speechEnabled||!("speechSynthesis"in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/[（(][^）)]*[）)]/g,""));u.lang="ja-JP";u.rate=.9;speechSynthesis.speak(u);}
+function selectedStage(){return Number(document.querySelector('input[name="stage"]:checked').value);}
+function selectedIds(){return [...itemChecklist.querySelectorAll('input:checked')].map(x=>x.value);}
+function requestedCount(select,total){return select.value==="all"?total:Math.min(Number(select.value),total);}
+
+function renderChecklist(stage){
+  const available=items.filter(x=>x.stage===stage);
+  const builtInHtml=available.map(x=>`
+    <label class="item-check">
+      <input type="checkbox" value="${x.id}" checked>
+      <span class="item-meta"><strong class="check-item-name">${itemVisual(x,"check-illustration")} ${x.name}</strong><small>${x.parts?`${x.parts.length}ぶい`:`ざいしつ：${x.material}`}</small></span>
+    </label>`).join("");
+  const customHtml=customItems.map(x=>`
+    <label class="item-check">
+      <input type="checkbox" value="${x.id}" ${x.useInClass!==false?"checked":""}>
+      <span class="item-meta"><strong>${x.icon} ${esc(x.name)}</strong><small>${x.tested?"実験済み":"未実験"}・先生追加</small></span>
+    </label>`).join("");
+  itemChecklist.innerHTML=builtInHtml + customHtml;
+  itemChecklist.querySelectorAll("input").forEach(x=>x.addEventListener("change",updateSelectedCount));
+  updateSelectedCount();
+  worksheetTypeSelect.querySelector('option[value="parts"]').disabled=stage!==3;
+  if(stage!==3&&worksheetTypeSelect.value==="parts")worksheetTypeSelect.value="simple";
+  renderCustomItemList();
+}
+function updateSelectedCount(){const n=selectedIds().length;$("selectedCount").textContent=`${n}こ えらんでいます`;}
+
+
+function renderCustomItemList(){
+  if(!customItems.length){
+    customItemList.innerHTML='<p class="setting-note">まだ追加した実験物はありません。</p>';
+    return;
+  }
+  customItemList.innerHTML=customItems.map((x,i)=>`
+    <div class="custom-item-row ${x.tested?"is-tested":""}" data-id="${x.id}">
+      <input class="custom-use-check" type="checkbox" ${x.useInClass!==false?"checked":""} aria-label="授業で使う">
+      <div class="custom-item-main"><span class="custom-item-icon">${x.icon}</span><span class="custom-item-name">${esc(x.name)}</span></div>
+      <button class="tested-button ${x.tested?"is-tested":""}" type="button">${x.tested?"✅ 実験済み":"⬜ 未実験"}</button>
+      <div class="order-buttons"><button class="order-button up" type="button" ${i===0?"disabled":""}>↑</button><button class="order-button down" type="button" ${i===customItems.length-1?"disabled":""}>↓</button></div>
+      <button class="delete-custom-button" type="button">削除</button>
+    </div>`).join("");
+
+  customItemList.querySelectorAll(".custom-item-row").forEach(row=>{
+    const id=row.dataset.id;
+    row.querySelector(".custom-use-check").addEventListener("change",e=>{
+      const x=customItems.find(v=>v.id===id); x.useInClass=e.target.checked; saveCustomItems(); renderChecklist(selectedStage());
+    });
+    row.querySelector(".tested-button").addEventListener("click",()=>{
+      const x=customItems.find(v=>v.id===id); x.tested=!x.tested; saveCustomItems(); renderCustomItemList();
+    });
+    row.querySelector(".up").addEventListener("click",()=>moveCustomItem(id,-1));
+    row.querySelector(".down").addEventListener("click",()=>moveCustomItem(id,1));
+    row.querySelector(".delete-custom-button").addEventListener("click",()=>{
+      if(!confirm("この実験物を削除しますか？"))return;
+      customItems=customItems.filter(v=>v.id!==id); delete itemPhotos[id]; saveCustomItems(); saveItemPhotos(); renderChecklist(selectedStage());
+    });
+  });
+}
+function addCustomItem(){
+  const name=customItemName.value.trim();
+  if(!name){alert("実験する物の名前を入力してください。");return;}
+  customItems.push({
+    id:"custom-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),
+    name,icon:customItemIcon.value,tested:false,useInClass:true,result:null
+  });
+  customItemName.value="";
+  saveCustomItems();
+  renderChecklist(selectedStage());
+}
+function moveCustomItem(id,delta){
+  const i=customItems.findIndex(v=>v.id===id), j=i+delta;
+  if(i<0||j<0||j>=customItems.length)return;
+  [customItems[i],customItems[j]]=[customItems[j],customItems[i]];
+  saveCustomItems();renderCustomItemList();renderChecklist(selectedStage());
+}
+function exportCustomCsv(){
+  const rows=[["順番","名前","アイコン","実験状態","授業で使う","実験結果"]];
+  customItems.forEach((x,i)=>rows.push([
+    i+1,x.name,x.icon,x.tested?"実験済み":"未実験",x.useInClass!==false?"はい":"いいえ",
+    x.result==="stick"?"つく":x.result==="not-stick"?"つかない":"未記録"
+  ]));
+  const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v).replaceAll('"','""')}"`).join(",")).join("\r\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="じしゃく実験物リスト.csv";a.click();URL.revokeObjectURL(a.href);
+}
+function resizeImageFile(file,maxWidth=900,maxHeight=700,quality=.8){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const img=new Image();
+      img.onload=()=>{
+        let w=img.width,h=img.height,ratio=Math.min(1,maxWidth/w,maxHeight/h);
+        const canvas=document.createElement("canvas");canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+        canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL("image/jpeg",quality));
+      };
+      img.onerror=reject;img.src=reader.result;
+    };
+    reader.onerror=reject;reader.readAsDataURL(file);
+  });
+}
+function renderPhotoManager(){
+  const ids=selectedIds(), chosen=allAvailableItems().filter(x=>ids.includes(x.id));
+  if(!chosen.length){photoManager.innerHTML='<p class="setting-note">先にワークシートで使う題材を選んでください。</p>';return;}
+  photoManager.innerHTML='<div class="photo-manager-title">題材ごとの写真</div>'+chosen.map(item=>`
+    <div class="photo-item-row" data-id="${item.id}">
+      <div class="photo-name">${item.emoji} ${esc(item.name)}</div>
+      ${itemPhotos[item.id]?`<img class="photo-preview" src="${itemPhotos[item.id]}" alt="">`:'<span class="setting-note">写真なし</span>'}
+      <div>
+        <label class="photo-upload-label">画像を選ぶ<input type="file" accept="image/*"></label>
+        ${itemPhotos[item.id]?'<button class="photo-clear-button" type="button">削除</button>':""}
+      </div>
+    </div>`).join("");
+  photoManager.querySelectorAll(".photo-item-row").forEach(row=>{
+    const id=row.dataset.id, input=row.querySelector('input[type="file"]');
+    input.addEventListener("change",async()=>{
+      if(!input.files?.[0])return;
+      try{itemPhotos[id]=await resizeImageFile(input.files[0]);saveItemPhotos();renderPhotoManager();}
+      catch(e){alert("画像を読み込めませんでした。");}
+    });
+    const clear=row.querySelector(".photo-clear-button");
+    if(clear)clear.addEventListener("click",()=>{delete itemPhotos[id];saveItemPhotos();renderPhotoManager();});
+  });
+}
+function markActualCustomResult(itemId,result){
+  const x=customItems.find(v=>v.id===itemId);
+  if(!x)return;
+  x.result=result;x.tested=true;saveCustomItems();
+  const item=getItem(itemId);
+  const ok=currentPrediction===result;
+  resultBox.className="result-box";
+  resultBox.innerHTML='<p>じしゃくを ちかづけています…</p>';
+  playMagnetAnimation(item,result,()=>{
+    resultBox.className=`result-box ${ok?"correct":"incorrect"}`;
+    resultBox.innerHTML=`<div class="result-title">${result==="stick"?"🧲 ついた！":"➖ つかなかった！"}</div><p class="result-explanation">${ok?"よそうと おなじでした。":"よそうとは ちがいました。"}<br>実物の結果を記録しました。</p>`;
+    results.push({name:item.name,result,ok});
+    renderSummary();
+    nextButton.hidden=false;
+  });
+}
+
+function buildQueue(stage,chosen){
+  let entries=chosen.map(item=>{
+    if(stage===3&&item.parts?.length){const parts=shuffleToggle.checked?shuffle(item.parts):item.parts;return{itemId:item.id,partId:parts[0].id};}
+    return{itemId:item.id,partId:null};
+  });
+  if(shuffleToggle.checked){
+    const built=entries.filter(e=>!getItem(e.itemId)?.custom);
+    const customs=entries.filter(e=>getItem(e.itemId)?.custom);
+    entries=[...shuffle(built),...customs];
+  }else{
+    entries.sort((a,b)=>{
+      const ia=getItem(a.itemId),ib=getItem(b.itemId);
+      if(ia?.custom&&ib?.custom)return (ia.order??0)-(ib.order??0);
+      if(ia?.custom)return 1;if(ib?.custom)return -1;return 0;
+    });
+  }
+  return entries.slice(0,requestedCount(questionCountSelect,entries.length));
+}
+
+function renderQuestion(){
+  currentPrediction=null;document.querySelectorAll(".choice-button").forEach(b=>{b.classList.remove("selected");b.disabled=false;});
+  testButton.disabled=true;nextButton.hidden=true;resultBox.className="result-box";resultBox.innerHTML="<p>よそうしてから、じっけんしよう。</p>";
+  const entry=queue[currentIndex],item=getItem(entry.itemId);currentPartId=entry.partId;
+  objectDisplay.innerHTML=`<div class="object-card"><div class="object-emoji">${itemVisual(item)}</div><div class="object-name">${item.name}</div><p class="object-hint">${currentStage===3?"ためす ぶいを たしかめよう。":"じしゃくに つくかな？"}</p></div>`;
+  if(currentStage===3&&item.parts?.length){
+    partButtons.innerHTML=item.parts.map(p=>`<button class="part-button ${p.id===currentPartId?"selected":""}" data-id="${p.id}" type="button">${p.name}</button>`).join("");
+    partButtons.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{currentPartId=b.dataset.id;partButtons.querySelectorAll("button").forEach(x=>x.classList.toggle("selected",x===b));resetPrediction();speak(`${item.name}の ${getPart(item,currentPartId).name}を ためします。`);}));
+  }else partButtons.innerHTML="";
+  progressText.textContent=`${currentIndex+1} / ${queue.length}`;progressBar.style.width=`${(currentIndex+1)/queue.length*100}%`;
+  const target=currentStage===3&&item.parts?.length?`${item.name}の ${getPart(item,currentPartId).name}`:item.name;speak(`${target}は じしゃくに つくでしょうか。`);
+}
+function resetPrediction(){currentPrediction=null;document.querySelectorAll(".choice-button").forEach(b=>{b.classList.remove("selected");b.disabled=false;});testButton.disabled=true;nextButton.hidden=true;resultBox.className="result-box";resultBox.innerHTML="<p>よそうしてから、じっけんしよう。</p>";}
+
+function playMagnetAnimation(item, result, onDone){
+  const originalHtml = objectDisplay.innerHTML;
+  const targetEmoji = itemVisual(item,"animation-illustration");
+
+  objectDisplay.innerHTML = `
+    <div class="experiment-animation ${result}">
+      <div class="animation-magnet" aria-hidden="true">🧲</div>
+      <div class="animation-target" aria-hidden="true">${targetEmoji}</div>
+      <div class="animation-label">${result==="stick"?"ついた！":"つかなかった！"}</div>
+    </div>
+  `;
+
+  const animation = objectDisplay.querySelector(".experiment-animation");
+  requestAnimationFrame(()=>{
+    animation.classList.add("run");
+    setTimeout(()=>animation.classList.add("show-label"), 1350);
+  });
+
+  setTimeout(()=>{
+    onDone?.();
+    setTimeout(()=>{
+      // 次へを押すまでは結果アニメーションを残す
+    }, 0);
+  }, 1650);
+}
+
+function restoreQuestionObject(){
+  const entry=queue[currentIndex];
+  if(!entry)return;
+  const item=getItem(entry.itemId);
+  objectDisplay.innerHTML=`<div class="object-card"><div class="object-emoji">${itemVisual(item)}</div><div class="object-name">${item.name}</div><p class="object-hint">${currentStage===3&&item.parts?.length?"ためす ぶいを たしかめよう。":"じしゃくに つくかな？"}</p></div>`;
+}
+
+function test(){
+  const entry=queue[currentIndex],item=getItem(entry.itemId),part=currentStage===3&&item.parts?.length?getPart(item,currentPartId):null;
+  if(item.custom&&!item.wholeResult){
+    document.querySelectorAll(".choice-button").forEach(b=>b.disabled=true);testButton.disabled=true;
+    resultBox.className="result-box";
+    resultBox.innerHTML=`<div class="unknown-result-box"><div class="result-title">実物で たしかめよう</div><p>実験した結果を先生が記録してください。</p><div class="actual-result-buttons"><button class="actual-result-button" data-actual="stick" type="button">🧲 ついた</button><button class="actual-result-button" data-actual="not-stick" type="button">➖ つかなかった</button></div></div>`;
+    resultBox.querySelectorAll(".actual-result-button").forEach(b=>b.addEventListener("click",()=>markActualCustomResult(item.id,b.dataset.actual)));
+    return;
+  }
+  const correct=part?part.result:item.wholeResult, explanation=part?part.explanation:item.explanation, ok=currentPrediction===correct;
+  document.querySelectorAll(".choice-button").forEach(b=>b.disabled=true);testButton.disabled=true;
+  resultBox.className="result-box";
+  resultBox.innerHTML='<p>じしゃくを ちかづけています…</p>';
+  playMagnetAnimation(item,correct,()=>{
+    resultBox.className=`result-box ${ok?"correct":"incorrect"}`;
+    resultBox.innerHTML=`<div class="result-title">${correct==="stick"?"🧲 ついた！":"➖ つかなかった！"}</div><p class="result-explanation">${ok?"よそうと おなじでした。":"よそうとは ちがいました。"}<br>${explanation}</p>`;
+    results.push({name:part?`${item.name}の ${part.name}`:item.name,result:correct,ok});
+    renderSummary();
+    nextButton.hidden=false;
+    speak(`${correct==="stick"?"つきました。":"つきませんでした。"} ${explanation}`);
+  });
+}
+function renderSummary(){learningSummary.innerHTML=results.length?results.map(r=>`<span class="summary-chip ${r.result}">${r.result==="stick"?"🧲":"➖"} ${r.name}</span>`).join(""):"<p>じっけんすると、ここに けっかが たまります。</p>";}
+function next(){if(currentIndex<queue.length-1){currentIndex++;renderQuestion();}else{const c=results.filter(r=>r.ok).length;$("finishMessage").textContent=`${results.length}かい じっけんしました。よそうが あたったのは ${c}かいです。`;finishDialog.showModal();}}
+
+function applySettings(){
+  const stage=selectedStage(),ids=selectedIds();if(!ids.length){alert("じっけんする ものを 1つ いじょう えらんでください。");return;}
+  currentStage=stage;selectedItemIds=ids;speechEnabled=speechToggle.checked;stageDescription.textContent=stageTexts[stage];
+  queue=buildQueue(stage,allAvailableItems().filter(x=>ids.includes(x.id)));currentIndex=0;results=[];renderSummary();teacherDialog.close();renderQuestion();
+}
+
+function worksheetEntries(stage,chosen){
+  let entries=shuffleToggle.checked?shuffle(chosen):[...chosen];
+  entries=entries.slice(0,requestedCount(worksheetCountSelect,entries.length));
+  return entries;
+}
+function esc(v){return String(v).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");}
+function choice(result,label,showAnswer){return `<span class="choice ${showAnswer&&result===label?"answer":""}"><span class="circle">${showAnswer&&result===label?"✓":""}</span>${label==="stick"?"つく":"つかない"}</span>`;}
+
+function worksheetPhotoHtml(item){
+  if(!photoColumnToggle.checked)return "";
+  const key=item.sourceId||item.id, src=itemPhotos[key];
+  return `<div class="worksheet-photo">${src?`<img src="${src}" alt="">`:'<span>しゃしん</span>'}</div>`;
+}
+function makeQuestionHtml(item,type,showAnswer,index){
+  const photo=worksheetPhotoHtml(item);
+  if(type==="parts"&&item.parts){
+    return `<section class="qblock"><div class="qhead"><b>${index+1}</b>${photo}<span class="bigemoji">${itemVisual(item,"worksheet-illustration")}</span><strong>${esc(item.name)}</strong></div>
+      ${item.parts.map(p=>`<div class="partrow"><span>${esc(p.name)}</span><span>${choice(p.result,"stick",showAnswer)} ${choice(p.result,"not-stick",showAnswer)}</span></div>`).join("")}</section>`;
+  }
+  const result=item.wholeResult;
+  if(type==="simple")return `<section class="qrow ${photo?"has-photo":""}"><b>${index+1}</b>${photo}<span class="bigemoji">${itemVisual(item,"worksheet-illustration")}</span><strong>${esc(item.name)}</strong><span>${choice(result,"stick",showAnswer)} ${choice(result,"not-stick",showAnswer)}</span></section>`;
+  if(type==="prediction-result")return `<section class="qblock"><div class="qhead"><b>${index+1}</b>${photo}<span class="bigemoji">${itemVisual(item,"worksheet-illustration")}</span><strong>${esc(item.name)}</strong></div><div class="predict-result-grid"><div class="pr-col"><div class="pr-title">よそう</div><div class="pr-choice">${choice(result,"stick",false)}</div><div class="pr-choice">${choice(result,"not-stick",false)}</div></div><div class="pr-col"><div class="pr-title">けっか</div><div class="pr-choice">${choice(result,"stick",showAnswer)}</div><div class="pr-choice">${choice(result,"not-stick",showAnswer)}</div></div></div></section>`;
+  return `<section class="qblock writing"><div class="qhead"><b>${index+1}</b>${photo}<span class="bigemoji">${itemVisual(item,"worksheet-illustration")}</span><strong>${esc(item.name)}</strong></div><div class="predict-result-grid"><div class="pr-col"><div class="pr-title">よそう</div><div class="pr-choice">${choice(result,"stick",false)}</div><div class="pr-choice">${choice(result,"not-stick",false)}</div></div><div class="pr-col"><div class="pr-title">けっか</div><div class="pr-choice">${choice(result,"stick",showAnswer)}</div><div class="pr-choice">${choice(result,"not-stick",showAnswer)}</div></div></div><div class="write"><b>なぜ そう おもった？</b><span></span></div></section>`;
+}
+function makeWorksheetDocument(entries,stage,type,showAnswer){
+  const title=showAnswer?"じしゃくに つく？ つかない？【こたえ】":"じしゃくに つく？ つかない？";
+  const questions=entries.map((item,i)=>makeQuestionHtml(item,type,showAnswer,i)).join("");
+  const compact=entries.length>10?"compact":"";
+  return `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>${title}</title><style>
+  *{box-sizing:border-box}body{margin:0;background:#e9eef2;font-family:"BIZ UDPGothic","Yu Gothic",sans-serif;color:#111}.toolbar{position:sticky;top:0;display:flex;justify-content:center;gap:10px;padding:10px;background:#243447;z-index:2}.toolbar button{padding:10px 18px;border:0;border-radius:9px;font-weight:900}.print{background:#f2c94c}.sheet{width:210mm;min-height:297mm;margin:15px auto;padding:12mm 14mm;background:#fff;box-shadow:0 8px 30px #0002}h1{margin:0 0 6mm;text-align:center;font-size:21pt;border-bottom:3px solid #111;padding-bottom:4mm}.meta{display:grid;grid-template-columns:1fr 1.3fr;gap:12mm;font-size:13pt;margin-bottom:5mm}.blank{display:inline-block;width:70%;height:1.3em;border-bottom:1.5px solid}.instruction{border:2px solid;padding:3mm 4mm;margin-bottom:5mm;font-size:13pt;font-weight:900;line-height:1.5}.qrow{display:grid;grid-template-columns:9mm 21mm minmax(0,1fr) 67mm;align-items:center;min-height:20mm;border:2px solid;border-top:0;padding:2mm}.qrow.has-photo{grid-template-columns:9mm 28mm 21mm minmax(0,1fr) 67mm}.qrow{break-inside:avoid;column-gap:2mm}.worksheet-illustration{display:block;width:20mm;height:20mm;object-fit:contain}.worksheet-illustration.emoji-fallback{font-size:20pt;line-height:20mm;text-align:center}.qrow:first-of-type{border-top:2px solid}.qblock{border:2px solid;margin-bottom:4mm;break-inside:avoid}.worksheet-photo{width:28mm;height:22mm;border:1.5px dashed #777;display:grid;place-items:center;overflow:hidden;background:#fff}.worksheet-photo img{width:100%;height:100%;object-fit:cover}.worksheet-photo span{color:#777;font-size:10pt}.predict-result-grid{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #aaa;border-bottom:1px solid #aaa}.pr-col{min-height:22mm;padding:2mm 5mm}.pr-col+ .pr-col{border-left:1.5px solid #777}.pr-title{font-weight:900;margin-bottom:2mm}.pr-choice{min-height:8mm;display:flex;align-items:center}.predict-result-grid .choice{margin:0}.qhead{display:flex;align-items:center;gap:4mm;padding:2mm 4mm;border-bottom:1.5px solid;font-size:14pt}.qhead>b{min-width:9mm}.bigemoji{font-size:23pt}.line,.partrow{display:grid;grid-template-columns:28mm 1fr;align-items:center;min-height:13mm;padding:2mm 4mm;border-top:1px solid #aaa}.qhead+.line,.qhead+.partrow{border-top:0}.line>span:first-child,.partrow>span:first-child{font-weight:900}.line>span:last-child,.partrow>span:last-child{white-space:nowrap}.choice{display:inline-flex;align-items:center;gap:2mm;margin-right:0;font-size:13pt;font-weight:900;white-space:nowrap;flex-wrap:nowrap;justify-self:start}.circle{display:grid;place-items:center;width:8mm;height:8mm;border:1.5px solid;border-radius:50%}.answer .circle{background:#ddd;font-weight:900}.write{padding:3mm 5mm}.write span{display:block;height:14mm;margin-top:2mm;border-bottom:1px solid}.reflection{margin-top:6mm;font-weight:900}.reflection div{height:28mm;border:2px solid;margin-top:2mm}.compact .qrow{min-height:17mm}.compact .worksheet-illustration{width:17mm;height:17mm}.compact .qblock{margin-bottom:2mm}.compact .qhead{padding:1mm 3mm}.compact .predict-result-grid .pr-col{min-height:17mm;padding:1mm 4mm}.compact .pr-title{margin-bottom:1mm}.compact .pr-choice{min-height:6mm}.compact .line,.compact .partrow{min-height:9mm;padding:1mm 3mm;grid-template-columns:24mm 1fr}.compact .bigemoji{font-size:18pt}.teacher{position:absolute;top:9mm;right:14mm;font-weight:900;border:2px solid;padding:2mm}
+  @media print{@page{size:A4 portrait;margin:0}body{background:#fff}.toolbar{display:none}.sheet{margin:0;box-shadow:none}}
+  </style></head><body><div class="toolbar"><button class="print" onclick="window.print()">🖨️ いんさつする</button><button onclick="window.close()">とじる</button></div><main class="sheet ${compact}">${showAnswer?'<div class="teacher">教師用</div>':""}<h1>${title}</h1><div class="meta"><div>ひづけ <span class="blank"></span></div><div>なまえ <span class="blank"></span></div></div><div class="instruction">${type==="parts"?"ぶいごとに、じしゃくに つくか つかないかを 〇で かこみましょう。":"じしゃくに つくと おもう ほうを、〇で かこみましょう。"}</div>${questions}<section class="reflection">じっけんして わかったこと<div></div></section></main></body></html>`;
+}
+function createWorksheet(){
+  const stage=selectedStage(),ids=selectedIds();if(!ids.length){alert("ワークシートに つかう ものを えらんでください。");return;}
+  const type=worksheetTypeSelect.value;if(type==="parts"&&stage!==3){alert("部位まとめは、だんかい3で つかえます。");return;}
+  let chosen=allAvailableItems().filter(x=>ids.includes(x.id));
+  if(stage===3&&type!=="parts"){
+    chosen=chosen.map(item=>{
+      if(!item.parts?.length)return item;
+      const p=(shuffleToggle.checked?shuffle(item.parts):item.parts)[0];
+      return{id:`${item.id}-${p.id}`,sourceId:item.id,stage:3,name:`${item.name}の「${p.name}」`,emoji:item.emoji,wholeResult:p.result,explanation:p.explanation};
+    });
+  }
+  const entries=worksheetEntries(stage,chosen);const docs=[makeWorksheetDocument(entries,stage,type,false)];
+  if(answerToggle.checked)docs.push(makeWorksheetDocument(entries,stage,type,true));
+  docs.forEach((doc,i)=>{const w=window.open("","_blank");if(!w){alert("ポップアップを ゆるしてください。");return;}w.document.write(doc);w.document.close();w.focus();});
+}
+
+document.querySelectorAll(".choice-button").forEach(b=>b.addEventListener("click",()=>{currentPrediction=b.dataset.prediction;document.querySelectorAll(".choice-button").forEach(x=>x.classList.toggle("selected",x===b));testButton.disabled=false;}));
+$("teacherModeButton").addEventListener("click",()=>{document.querySelector(`input[name="stage"][value="${currentStage}"]`).checked=true;renderChecklist(currentStage);teacherDialog.showModal();});
+document.querySelectorAll('input[name="stage"]').forEach(r=>r.addEventListener("change",()=>renderChecklist(Number(r.value))));
+$("selectAllButton").addEventListener("click",()=>{itemChecklist.querySelectorAll("input").forEach(x=>x.checked=true);updateSelectedCount();});
+$("clearAllButton").addEventListener("click",()=>{itemChecklist.querySelectorAll("input").forEach(x=>x.checked=false);updateSelectedCount();});
+$("applySettingsButton").addEventListener("click",applySettings);$("worksheetButton").addEventListener("click",createWorksheet);
+$("addCustomItemButton").addEventListener("click",addCustomItem);
+$("exportCsvButton").addEventListener("click",exportCustomCsv);
+$("openPhotoManagerButton").addEventListener("click",()=>{photoManager.hidden=!photoManager.hidden;if(!photoManager.hidden)renderPhotoManager();});testButton.addEventListener("click",test);nextButton.addEventListener("click",next);
+$("retryButton").addEventListener("click",()=>{finishDialog.close();queue=buildQueue(currentStage,allAvailableItems().filter(x=>selectedItemIds.includes(x.id)));currentIndex=0;results=[];renderSummary();renderQuestion();});
+$("finishTeacherButton").addEventListener("click",()=>{finishDialog.close();renderChecklist(currentStage);teacherDialog.showModal();});
+
+function init(){currentStage=1;selectedItemIds=items.filter(x=>x.stage===1).map(x=>x.id);stageDescription.textContent=stageTexts[1];queue=buildQueue(1,items.filter(x=>x.stage===1));renderChecklist(1);renderQuestion();}
+init();
+
+</script>
+</body>
+</html>
